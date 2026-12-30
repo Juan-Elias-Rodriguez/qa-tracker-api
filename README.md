@@ -1,5 +1,7 @@
 # QA Tracker
 
+[![tests](https://github.com/Juan-Elias-Rodriguez/qa-tracker-api/actions/workflows/tests.yml/badge.svg)](https://github.com/Juan-Elias-Rodriguez/qa-tracker-api/actions/workflows/tests.yml)
+
 API REST para registrar **casos de prueba**, sus **ejecuciones** y los **bugs** que salen de ellas. Cada bug queda trazado hasta la ejecución fallida y el caso que lo originó.
 
 Proyecto final del curso *Vibe coding con criterio profesional* (Coderhouse). Autor: Juan Elías Rodríguez.
@@ -131,6 +133,7 @@ Cada criterio definido en la Preentrega 1 (ver [`docs/PLAN.md`](docs/PLAN.md)) c
 - **Reglas de negocio en el endpoint:** un bug solo nace de una ejecución `failed` (400) y un caso con ejecuciones no se borra (409). El chequeo es explícito porque SQLite, por defecto, no hace cumplir las claves foráneas.
 - **Enums para los estados:** valores como `status` o `result` se validan con `StrEnum`; un valor inválido devuelve 422 sin escribir código extra.
 - **Pruebas aisladas:** base en memoria por test, sin depender de la base real.
+- **`httpx2` en `requirements.txt`:** el cliente de pruebas de Starlette 1.7 exige `httpx2` (con `httpx` funciona pero avisa que está en desuso). Lo cambié en el commit `448d9c6` después de ver esa advertencia al correr los tests.
 
 **Correcciones hechas sobre el código generado**
 
