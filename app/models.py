@@ -1,15 +1,15 @@
-from enum import Enum
+from enum import StrEnum
 
 from sqlmodel import Field, SQLModel
 
 
-class Priority(str, Enum):
+class Priority(StrEnum):
     low = "low"
     medium = "medium"
     high = "high"
 
 
-class CaseStatus(str, Enum):
+class CaseStatus(StrEnum):
     draft = "draft"
     ready = "ready"
     deprecated = "deprecated"

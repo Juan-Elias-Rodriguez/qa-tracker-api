@@ -1,6 +1,6 @@
 from pydantic import BaseModel, Field
 
-from app.models import CaseStatus, Priority
+from app.models import Priority
 
 
 class CaseCreate(BaseModel):
