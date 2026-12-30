@@ -103,6 +103,22 @@ docs/PLAN.md       plan del proyecto (Preentrega 1)
 CONTEXTO_IA.md     system prompt usado con el asistente
 ```
 
+## Trazabilidad de los criterios de aceptación
+
+Cada criterio definido en la Preentrega 1 (ver [`docs/PLAN.md`](docs/PLAN.md)) con su endpoint y la prueba que lo verifica.
+
+| AC | Endpoint | Resultado esperado | Prueba |
+|----|----------|--------------------|--------|
+| AC1 | `POST /cases` | Título vacío: 422 | `test_create_case_with_empty_title_returns_422`, `test_create_case_with_whitespace_title_returns_422` |
+| AC2 | `POST /cases` | Datos válidos: 201, `draft` | `test_create_case_returns_201_with_id_and_draft_status` |
+| AC3 | `POST /cases/{id}/runs` | Resultado inválido: 422 | `test_create_run_with_invalid_result_returns_422` |
+| AC4 | `POST /cases/{id}/runs` | Caso inexistente: 404 | `test_create_run_on_missing_case_returns_404` |
+| AC5 | `POST /runs/{id}/bugs` | Solo desde `failed`: 201; si no, 400 | `test_create_bug_from_failed_run_returns_201`, `test_create_bug_from_passed_or_blocked_run_returns_400` |
+| AC6 | `GET /bugs?status=` | Filtra por estado | `test_list_bugs_filters_by_status` |
+| AC7 | `PATCH /bugs/{id}` | Cierra el bug; estado inválido: 422 | `test_patch_bug_closes_it_and_get_reflects_the_change`, `test_patch_bug_with_invalid_status_returns_422` |
+| AC8 | `DELETE /cases/{id}` | Con ejecuciones: 409; sin: 204 | `test_delete_case_with_runs_returns_409`, `test_delete_case_without_runs_returns_204` |
+| AC9 | `GET /docs` y `pytest` | 200 y todo en verde | `test_docs_page_is_available`, `test_openapi_lists_the_core_endpoints` |
+
 ## Bitácora de Vibe Coding (decisiones asistidas)
 
 **Herramienta de IA:** usé Claude (asistente de Anthropic) en lugar de GitHub Copilot. Trabajé como indica el plan: tareas chicas, una por vez, con el contexto de [`CONTEXTO_IA.md`](CONTEXTO_IA.md) y los criterios de aceptación como guía.
@@ -118,8 +134,8 @@ CONTEXTO_IA.md     system prompt usado con el asistente
 
 **Correcciones hechas sobre el código generado**
 
-1. **Lint (commit `fix(lint)`).** El primer borrador pasaba `Depends(get_session)` como valor por defecto en cada endpoint (regla B008 de ruff), definía enums con `(str, Enum)` (UP042) e importaba algo sin usar (F401). Lo cambié a un alias `SessionDep` con `Annotated`, a `StrEnum` y eliminé el import.
-2. **Título en blanco (commit `fix(cases)`).** Al escribir los casos límite apareció que `min_length=1` aceptaba un título de solo espacios (`"   "`). El test falló, y lo corregí recortando los espacios antes de validar.
+1. **Lint (commit `7a70fe4`, `fix(lint)`).** El primer borrador pasaba `Depends(get_session)` como valor por defecto en cada endpoint (regla B008 de ruff), definía enums con `(str, Enum)` (UP042) e importaba algo sin usar (F401). Lo cambié a un alias `SessionDep` con `Annotated`, a `StrEnum` y eliminé el import.
+2. **Título en blanco (commit `46409bf`, `fix(cases)`; el test que falla antes de la corrección está en `8daea30`).** Al escribir los casos límite apareció que `min_length=1` aceptaba un título de solo espacios (`"   "`). El test falló, y lo corregí recortando los espacios antes de validar.
 
 **Qué revisé en cada diff:** que el código no use librerías fuera del stack, que no haya funciones ni comentarios sobrantes, que cada endpoint tenga schemas y códigos HTTP correctos, y que cada regla tenga su prueba.
 
