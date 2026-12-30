@@ -41,3 +41,24 @@ class TestRun(SQLModel, table=True):
     result: RunResult
     notes: str = ""
     executed_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
+
+
+class Severity(StrEnum):
+    minor = "minor"
+    major = "major"
+    critical = "critical"
+
+
+class BugStatus(StrEnum):
+    open = "open"
+    in_progress = "in_progress"
+    closed = "closed"
+
+
+class Bug(SQLModel, table=True):
+    id: int | None = Field(default=None, primary_key=True)
+    test_run_id: int = Field(foreign_key="testrun.id", index=True)
+    title: str
+    description: str = ""
+    severity: Severity = Severity.major
+    status: BugStatus = BugStatus.open
