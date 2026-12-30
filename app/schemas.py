@@ -1,10 +1,12 @@
-from pydantic import BaseModel, Field
+from typing import Annotated
+
+from pydantic import BaseModel, StringConstraints
 
 from app.models import Priority
 
 
 class CaseCreate(BaseModel):
-    title: str = Field(min_length=1, max_length=200)
+    title: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)]
     steps: str = ""
     expected_result: str = ""
     priority: Priority = Priority.medium
