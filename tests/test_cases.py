@@ -83,3 +83,7 @@ def test_delete_case_with_runs_returns_409(client):
 
 def test_delete_missing_case_returns_404(client):
     assert client.delete("/cases/999").status_code == 404
+
+
+def test_update_missing_case_returns_404(client):
+    assert client.put("/cases/999", json=VALID_CASE).status_code == 404
