@@ -2,7 +2,7 @@ from typing import Annotated
 
 from pydantic import BaseModel, StringConstraints
 
-from app.models import BugStatus, Priority, RunResult, Severity
+from app.models import BugStatus, CaseStatus, Priority, RunResult, Severity
 
 
 class CaseCreate(BaseModel):
@@ -25,3 +25,7 @@ class BugCreate(BaseModel):
 
 class BugUpdate(BaseModel):
     status: BugStatus
+
+
+class CaseUpdate(CaseCreate):
+    status: CaseStatus = CaseStatus.draft
