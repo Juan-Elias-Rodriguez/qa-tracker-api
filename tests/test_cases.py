@@ -53,3 +53,33 @@ def test_list_cases_returns_all_created(client):
     client.post("/cases", json={**VALID_CASE, "title": "Logout"})
 
     assert len(client.get("/cases").json()) == 2
+
+
+def test_update_case_changes_status(client):
+    created = client.post("/cases", json=VALID_CASE).json()
+
+    response = client.put(f"/cases/{created['id']}", json={**VALID_CASE, "status": "ready"})
+
+    assert response.status_code == 200
+    assert response.json()["status"] == "ready"
+
+
+def test_delete_case_without_runs_returns_204(client):
+    created = client.post("/cases", json=VALID_CASE).json()
+
+    assert client.delete(f"/cases/{created['id']}").status_code == 204
+    assert client.get(f"/cases/{created['id']}").status_code == 404
+
+
+def test_delete_case_with_runs_returns_409(client):
+    created = client.post("/cases", json=VALID_CASE).json()
+    client.post(f"/cases/{created['id']}/runs", json={"result": "passed"})
+
+    response = client.delete(f"/cases/{created['id']}")
+
+    assert response.status_code == 409
+    assert client.get(f"/cases/{created['id']}").status_code == 200
+
+
+def test_delete_missing_case_returns_404(client):
+    assert client.delete("/cases/999").status_code == 404
